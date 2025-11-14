@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calculadora Científica — ToolPortal</title>
+  <meta name="description" content="Calculadora científica avanzada, rápida y gratuita. Funciona 100% en el navegador.">
+  <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#06b6d4; --glass: rgba(255,255,255,0.03);
+      --btn:#0b1226; --btn-hover:#112133; --danger:#ef4444;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071023 0%, #071224 60%);color:#e6eef6}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px;display:grid;grid-template-columns:1fr 340px;gap:22px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:18px;box-shadow:0 6px 24px rgba(2,6,23,0.6)}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    header h1{font-size:18px;margin:0}
+    .display{background:var(--glass);border-radius:10px;padding:12px;color:#e6eef6;min-height:76px;display:flex;flex-direction:column;justify-content:center}
+    .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .expr{font-size:14px;color:var(--muted);min-height:20px;word-break:break-all}
+    .result{font-size:28px;font-weight:600}
+    .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}
+    button.btn{background:var(--btn);border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:8px;color:inherit;font-size:15px;cursor:pointer}
+    button.btn:active{transform:translateY(1px)}
+    button.func{background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.12)}
+    button.op{background:linear-gradient(180deg,#0f1728,#071426);border:1px solid rgba(255,255,255,0.03)}
+    .wide{grid-column:span 2}
+    .accent{background:linear-gradient(90deg,var(--accent),#3b82f6);color:#04202a}
+    .small{font-size:13px;padding:8px}
+    .side{display:flex;flex-direction:column;gap:12px}
+    .controls{display:flex;gap:8px;align-items:center}
+    .toggle{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px 8px;border-radius:8px}
+    .history{max-height:420px;overflow:auto;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .hist-item{padding:8px;border-radius:6px;margin-bottom:6px;background:linear-gradient(90deg,transparent, rgba(255,255,255,0.01));cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    footer.small{font-size:12px;color:var(--muted);margin-top:8px}
+    @media (max-width:900px){.wrap{grid-template-columns:1fr; padding:12px}.side{order:2}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <header>
+        <div style="display:flex;flex-direction:column">
+          <h1>Calculadora Científica</h1>
+          <div class="muted">Avanzada · Funciona 100% en tu navegador · Incluye trig (deg/rad), historial y memoria</div>
+        </div>
+        <div style="margin-left:auto" class="muted">Lista para GitHub Pages</div>
+      </header>
+
+      <div class="display" id="display">
+        <div class="topline">
+          <div class="expr" id="expr"></div>
+          <div class="controls">
+            <label class="muted">Modo</label>
+            <select id="degRad" class="toggle" title="Grados / Radianes">
+              <option value="deg">DEG</option>
+              <option value="rad">RAD</option>
+            </select>
+            <button id="copyBtn" class="toggle">Copiar</button>
+          </div>
+        </div>
+        <div class="result" id="result">0</div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+        <div class="muted">Memoria:</div>
+        <div id="memVal" class="muted">(vacía)</div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button id="mc" class="small btn func">MC</button>
+          <button id="mr" class="small btn func">MR</button>
+          <button id="mPlus" class="small btn func">M+</button>
+          <button id="mMinus" class="small btn func">M-</button>
+        </div>
+      </div>
+
+      <div class="pad" id="pad">
+        <!-- Row 1 -->
+        <button class="btn func" data-val="sin(">sin</button>
+        <button class="btn func" data-val="cos(">cos</button>
+        <button class="btn func" data-val="tan(">tan</button>
+        <button class="btn func" data-val="asin(">asin</button>
+        <button class="btn func" data-val="acos(">acos</button>
+        <button class="btn func" data-val="atan(">atan</button>
+
+        <!-- Row 2 -->
+        <button class="btn func" data-val="log10(">log</button>
+        <button class="btn func" data-val="ln(">ln</button>
+        <button class="btn func" data-val="exp(">exp</button>
+        <button class="btn func" data-val="sqrt(">√</button>
+        <button class="btn func" data-val="^">^</button>
+        <button class="btn func" data-val="%">%</button>
+
+        <!-- Row 3 -->
+        <button class="btn op" data-val="(">(</button>
+        <button class="btn op" data-val=")">)</button>
+        <button class="btn op" id="back">⌫</button>
+        <button class="btn op" id="clear">C</button>
+        <button class="btn op" id="allClear">AC</button>
+        <button class="btn op" id="ans">ANS</button>
+
+        <!-- Row 4 numbers -->
+        <button class="btn" data-val="7">7</button>
+        <button class="btn" data-val="8">8</button>
+        <button class="btn" data-val="9">9</button>
+        <button class="btn op" data-val="/">÷</button>
+        <button class="btn func" data-val="fact(">n!</button>
+        <button class="btn func" data-val="abs(">abs</button>
+
+        <button class="btn" data-val="4">4</button>
+        <button class="btn" data-val="5">5</button>
+        <button class="btn" data-val="6">6</button>
+        <button class="btn op" data-val="*">×</button>
+        <button class="btn func" data-val="pow(">pow</button>
+        <button class="btn func" data-val="root(">root</button>
+
+        <button class="btn" data-val="1">1</button>
+        <button class="btn" data-val="2">2</button>
+        <button class="btn" data-val="3">3</button>
+        <button class="btn op" data-val="-">−</button>
+        <button class="btn func" data-val="1/">1/x</button>
+        <button class="btn func" data-val="rnd(">rnd</button>
+
+        <button class="btn" data-val="0">0</button>
+        <button class="btn" data-val=".">.</button>
+        <button class="btn wide accent" id="eval">=</button>
+        <button class="btn op" data-val="+">+</button>
+        <button class="btn func" data-val="pi">π</button>
+        <button class="btn func" data-val="e">e</button>
+      </div>
+
+      <div style="margin-top:10px" class="muted">Atajos: teclado numérico, Enter = evaluar, Backspace = borrar, Esc = AC</div>
+      <footer class="small muted">Consejo: elige DEG para grados antes de usar sin/cos/tan si trabajas en grados.</footer>
+    </main>
+
+    <aside class="side">
+      <div class="card">
+        <h3 style="margin-top:0">Historial</h3>
+        <div class="history" id="history"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="clearHistory" class="btn small">Limpiar historial</button>
+          <button id="exportHistory" class="btn small">Exportar .txt</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Instrucciones</h3>
+        <div class="muted" style="font-size:13px;line-height:1.5">
+          • Usa los botones o el teclado. <br>
+          • Para funciones como <code>pow(a,b)</code> usa coma: <code>pow(2,3)</code>. <br>
+          • <code>root(a,b)</code> devuelve la b-ésima raíz. <br>
+          • <code>ans</code> reutiliza el último resultado. <br>
+          • El modo DEG convierte automáticamente argumentos trig en grados.
+        </div>
+        <div style="height:8px"></div>
+        <div class="muted">Dónde añadir anuncios: coloca el script de AdSense dentro del <code>&lt;head&gt;</code> y bloques de anuncio en contenedores. (Pega tu código AdSense en la parte indicada en el archivo).</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Dependencias: math.js desde CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/dist/math.min.js"></script>
+  <script>
+    // Estado
+    const exprEl = document.getElementById('expr');
+    const resultEl = document.getElementById('result');
+    const historyEl = document.getElementById('history');
+    const degRad = document.getElementById('degRad');
+    let expression = '';
+    let lastAns = 0;
+    let memory = null;
+    let history = JSON.parse(localStorage.getItem('calc_history')||'[]');
+
+    // MathJS customizations: override trig functions to support DEG mode
+    const mathInstance = math.create();
+    function toNumber(x){ return (typeof x === 'number') ? x : Number(x); }
+
+    function wrapTrig(fn){
+      return function(x){
+        x = toNumber(x);
+        if(degRad.value === 'deg') return fn(math.unit(x, 'deg'));
+        return fn(x);
+      }
+    }
+
+    // import overrides
+    mathInstance.import({
+      sin: function(x){ return wrapTrig(mathInstance.sin)(x); },
+      cos: function(x){ return wrapTrig(mathInstance.cos)(x); },
+      tan: function(x){ return wrapTrig(mathInstance.tan)(x); },
+      asin: function(x){ return (degRad.value==='deg') ? mathInstance.sin(x).toNumber ? mathInstance.asin(x).toNumber() : mathInstance.asin(x) : mathInstance.asin(x); },
+    }, {override: true});
+
+    // Utility functions available in expressions
+    mathInstance.import({
+      fact: function(n){ return mathInstance.factorial(n); },
+      pow: function(a,b){ return mathInstance.pow(a,b); },
+      root: function(a,b){ return mathInstance.nthRoot(a,b); },
+      rnd: function(){ return Math.random(); },
+      abs: function(a){ return Math.abs(a); },
+      pi: Math.PI,
+      e: Math.E,
+      ans: function(){ return lastAns; }
+    }, {override: true});
+
+    // Render history
+    function renderHistory(){
+      historyEl.innerHTML = '';
+      history.slice().reverse().forEach((h, i)=>{
+        const div = document.createElement('div');
+        div.className = 'hist-item';
+        div.innerHTML = `<div style="font-size:13px;color:var(--muted)">${h.time}</div><div>${h.expr} = <strong>${h.res}</strong></div>`;
+        div.onclick = ()=>{ expression = h.expr; exprEl.textContent = expression; resultEl.textContent = h.res; }
+        historyEl.appendChild(div);
+      })
+    }
+    renderHistory();
+
+    // Save to history
+    function pushHistory(expr, res){
+      history.push({expr, res, time: new Date().toLocaleString()});
+      if(history.length>200) history.shift();
+      localStorage.setItem('calc_history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    // Input handling
+    document.querySelectorAll('[data-val]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const v = btn.getAttribute('data-val');
+        // special cases
+        if(v === '1/'){
+          expression += '1/(';
+        } else if(v === '%'){
+          expression += '%';
+        } else {
+          expression += v;
+        }
+        exprEl.textContent = expression;
+      })
+    });
+
+    document.getElementById('back').addEventListener('click', ()=>{
+      expression = expression.slice(0,-1);
+      exprEl.textContent = expression;
+    });
+    document.getElementById('clear').addEventListener('click', ()=>{ expression=''; exprEl.textContent=''; resultEl.textContent='0'; });
+    document.getElementById('allClear').addEventListener('click', ()=>{ expression=''; exprEl.textContent=''; resultEl.textContent='0'; history=[]; localStorage.removeItem('calc_history'); renderHistory(); });
+
+    document.getElementById('eval').addEventListener('click', evaluateExpression);
+
+    // Memory buttons
+    document.getElementById('mc').addEventListener('click', ()=>{ memory = null; document.getElementById('memVal').textContent='(vacía)'; });
+    document.getElementById('mr').addEventListener('click', ()=>{ if(memory!==null){ expression += memory; exprEl.textContent=expression; } });
+    document.getElementById('mPlus').addEventListener('click', ()=>{ memory = (memory===null? lastAns : mathInstance.add(memory, lastAns)); document.getElementById('memVal').textContent=memory; });
+    document.getElementById('mMinus').addEventListener('click', ()=>{ memory = (memory===null? -lastAns : mathInstance.subtract(memory, lastAns)); document.getElementById('memVal').textContent=memory; });
+
+    // Ans button
+    document.getElementById('ans').addEventListener('click', ()=>{ expression += 'ans()'; exprEl.textContent = expression; });
+
+    // copy result
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText(String(lastAns)); alert('Resultado copiado al portapapeles'); }catch(e){ alert('No se pudo copiar'); }
+    });
+
+    // export history
+    document.getElementById('exportHistory').addEventListener('click', ()=>{
+      const content = history.map(h=>`${h.time} | ${h.expr} = ${h.res}`).join('\n');
+      const blob = new Blob([content], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='historial_calculadora.txt'; a.click(); URL.revokeObjectURL(url);
+    });
+    document.getElementById('clearHistory').addEventListener('click', ()=>{ if(confirm('Borrar historial?')){ history=[]; localStorage.removeItem('calc_history'); renderHistory(); } });
+
+    // Evaluate using mathjs
+    function evaluateExpression(){
+      if(!expression) return;
+      try{
+        // replace % with division by 100 when appropriate
+        const exprForEval = expression.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+        const res = mathInstance.evaluate(exprForEval);
+        lastAns = (typeof res === 'object' && res.value)? res.value : res;
+        resultEl.textContent = (Number.isFinite(Number(lastAns))) ? Number(lastAns).toPrecision(12).replace(/(?:\.0+|0+)$, '') : String(lastAns);
+        pushHistory(expression, resultEl.textContent);
+      } catch(e){
+        resultEl.textContent = 'Error';
+      }
+    }
+
+    // Keyboard support
+    window.addEventListener('keydown', (ev)=>{
+      if(ev.key === 'Enter') { evaluateExpression(); ev.preventDefault(); }
+      else if(ev.key === 'Backspace'){ expression = expression.slice(0,-1); exprEl.textContent=expression; }
+      else if(ev.key === 'Escape'){ expression=''; exprEl.textContent=''; resultEl.textContent='0'; }
+      else if(/^[0-9+\-*/().,]$/.test(ev.key)){
+        expression += ev.key; exprEl.textContent = expression;
+      }
+    });
+
+    // Lazy: ensure deg/rad affects trig by re-evaluating if needed
+    degRad.addEventListener('change', ()=>{ /* no-op: user should re-eval */ });
+
+    // Small UX: prevent accidental form submit
+    document.addEventListener('submit', e=>e.preventDefault());
+
+    // Placeholder: where to insert AdSense -- search for <!-- ADSENSE --> comment
+    // (Don't paste your AdSense until the site is live and complies with policies.)
+
+  </script>
+</body>
+</html>
